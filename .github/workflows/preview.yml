@@ -232,6 +232,8 @@ jobs:
 
       - name: Deploy
         id: deploy
+        # From the repository root: the Vercel project's root directory is the app's directory.
+        working-directory: .
         if: env.KIT_DEPLOY == 'true'
         run: |
           source "$RUNNER_TEMP/kit.sh"

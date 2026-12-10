@@ -42,9 +42,12 @@ resource "vercel_project" "this" {
 
   automatically_expose_system_environment_variables = true
 
+  # The deploy workflow runs the Vercel CLI from the repository root, which builds this directory.
+  root_directory = var.directory == "." ? null : var.directory
+
   # Vercel only accepts variables and domains scoped to a branch while the project is
-  # connected to its repository. The app's vercel.json (git.deploymentEnabled: false) keeps
-  # Vercel from deploying pushes itself.
+  # connected to its repository. The app's vercel.json (git.deploymentEnabled: false), in its
+  # root directory, keeps Vercel from deploying pushes itself.
   git_repository = {
     type              = "github"
     repo              = var.repository

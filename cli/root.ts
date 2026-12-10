@@ -166,6 +166,7 @@ data "aws_iam_policy" "app_boundary" {
   source                    = "${modules}/platform"
   name                      = ${hcl(settings.name)}
   repository                = ${hcl(settings.repository)}
+  directory                 = ${hcl(settings.directory)}
   production_branch         = ${hcl(settings.productionBranch)}
   protect_production_branch = ${hcl(settings.protectBranches)}
   vercel_team_id            = ${hcl(settings.vercel.teamId)}

@@ -8,6 +8,12 @@ variable "repository" {
   description = "GitHub repository, owner/name."
 }
 
+variable "directory" {
+  type        = string
+  default     = "."
+  description = "The app's directory in the repository: Vercel's root directory."
+}
+
 variable "production_branch" {
   type = string
 }
