@@ -46,6 +46,8 @@ test("every job that installs the app runs in its directory", async () => {
     for (const [job, { steps, defaults }] of Object.entries(w.jobs)) {
       if (!steps.some((step) => step.name === "Kit helpers")) continue;
       expect(`${file}:${job} ${defaults?.run?.["working-directory"]}`).toBe(`${file}:${job} \${{ inputs.directory }}`);
+      const deploy = steps.find((step) => step.name === "Deploy");
+      if (deploy) expect(`${file}:${job}:Deploy ${deploy["working-directory"]}`).toBe(`${file}:${job}:Deploy .`);
       const checkout = steps.findIndex((step) => step.uses?.startsWith("actions/checkout@"));
       for (const step of steps.slice(0, checkout)) {
         if (step.run) expect(`${file}:${job}:${step.name} ${step["working-directory"]}`).toBe(`${file}:${job}:${step.name} .`);
