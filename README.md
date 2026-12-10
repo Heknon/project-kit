@@ -146,7 +146,7 @@ Afterwards:
 | Field | |
 |---|---|
 | `security` | `standard` or `isolated` (see above) |
-| `repository`, `productionBranch` (`main`), `productionDeploy` (`push` or `dispatch`) | `dispatch`: production deploys only when Deploy is run by hand |
+| `repository`, `productionBranch` (`main`), `productionDeploy` (`push` or `dispatch`) | `dispatch`: production deploys only when Deploy is run by hand. Changing `repository` moves the environments and secrets; the old repository keeps its dev branch and ruleset |
 | `directory` (`.`) | the app's directory in a monorepo, for example `site`; the workflows run there and only for changes under it ([contract](docs/contract.md#an-app-in-a-subdirectory)) |
 | `protectBranches` | a ruleset that stops deleting or force-pushing the production and `dev` branches; `kit new` turns it on for public repositories only, because GitHub's free plan refuses rulesets on private ones |
 | `domains.production`, `domains.dev` | default `<name>.vercel.app` and `<name>-dev.vercel.app`; `dns.provider: "cloudflare"` with a `zoneId` adds the records |
