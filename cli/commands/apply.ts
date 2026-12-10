@@ -3,6 +3,7 @@ import { getSharedGoogleClient, getSharedSecret, getToken, type SharedGoogleClie
 import { run } from "../exec";
 import { clientSpecs, copyToClipboard, openUrl, verifyRedirect } from "../google";
 import { findLeaks } from "../leaks";
+import { leftInOldRepository } from "../move";
 import { confirm } from "../prompt";
 import { notice, refuseIsolatedRemotely, remote } from "../mode";
 import { googleClient, KitError, pending, type Settings } from "../settings";
@@ -103,6 +104,12 @@ async function prepare(config: LocalConfig, settings: Settings, vercel: Vercel):
   }
 
   let workspace = await Workspace.open(settings, config);
+  const pulled = await workspace.tofu(["state", "pull"]).catch(() => ({ stdout: "" }));
+  const moved = leftInOldRepository(pulled.stdout.trim() ? JSON.parse(pulled.stdout) : null, settings.repository.split("/")[1] ?? settings.repository);
+  if (moved.length > 0) {
+    console.log(`${settings.name} moved to ${settings.repository}: its old repository keeps its dev branch and ruleset.`);
+    await workspace.tofu(["state", "rm", ...moved]);
+  }
   const { stdout } = await workspace.tofu(["state", "list"]).catch(() => ({ stdout: "" }));
   const inState = new Set(stdout.split("\n").map((l) => l.trim()).filter(Boolean));
   const imports = Object.fromEntries(Object.entries(adoption.imports).filter(([address]) => !inState.has(address)));
