@@ -147,6 +147,7 @@ Afterwards:
 |---|---|
 | `security` | `standard` or `isolated` (see above) |
 | `repository`, `productionBranch` (`main`), `productionDeploy` (`push` or `dispatch`) | `dispatch`: production deploys only when Deploy is run by hand |
+| `directory` (`.`) | the app's directory in a monorepo, for example `site`; the workflows run there and only for changes under it ([contract](docs/contract.md#an-app-in-a-subdirectory)) |
 | `protectBranches` | a ruleset that stops deleting or force-pushing the production and `dev` branches; `kit new` turns it on for public repositories only, because GitHub's free plan refuses rulesets on private ones |
 | `domains.production`, `domains.dev` | default `<name>.vercel.app` and `<name>-dev.vercel.app`; `dns.provider: "cloudflare"` with a `zoneId` adds the records |
 | `database.kind` | `none`, `neon` (kit-managed, a branch per pull request) or `postgres` (you supply `DATABASE_URL` and `DATABASE_URL_UNPOOLED`; previews share the non-production database) |

@@ -196,6 +196,16 @@ Inputs (all optional):
 | Input | Default | |
 |---|---|---|
 | `production-branch` | `main` | the branch that deploys to production |
+| `directory` | `.` | the app's directory in the repository (both workflows) |
+
+### An app in a subdirectory
+
+In a monorepo the app sits in a directory of its own (`settings.directory`, for example
+`site`). Everything this contract says about files then holds inside that directory: its
+`package.json` or `pyproject.toml`, lock file, `vercel.json` and scripts. The workflows run
+there, `kit sync` passes `directory` to both, and they trigger only for changes under it
+(`paths: ["site/**", "!site/**/*.md"]` instead of `paths-ignore`), so the rest of the
+repository builds and releases on its own.
 
 ### Local development
 

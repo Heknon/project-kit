@@ -48,6 +48,11 @@ export const Settings = z
      * secrets). isolated: shares nothing with any other app.
      */
     security: z.enum(["standard", "isolated"]).default("standard"),
+    /** The app's directory in the repository: "." for the root, or a path like "site" in a monorepo. */
+    directory: z
+      .string()
+      .regex(/^(\.|[\w-][\w.-]*(\/[\w-][\w.-]*)*)$/, '"." or a relative path like site or apps/web')
+      .default("."),
     productionBranch: z.string().min(1).default("main"),
     productionDeploy: z.enum(["push", "dispatch"]).default("push"),
     protectBranches: z.boolean().default(true),
