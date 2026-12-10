@@ -54,6 +54,7 @@ jobs:
       NEON_PARENT_BRANCH: ${{ secrets.NEON_PARENT_BRANCH }}
     steps:
       - name: Mask account names
+        working-directory: .
         run: if [ -n "$VERCEL_TEAM_SLUG" ]; then echo "::add-mask::$VERCEL_TEAM_SLUG"; fi
 
       - uses: actions/checkout@v4
