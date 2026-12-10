@@ -199,6 +199,7 @@ jobs:
       AWS_REGION: ${{ secrets.AWS_REGION }}
     steps:
       - name: Mask account names
+        working-directory: .
         run: |
           if [ -n "$VERCEL_TEAM_SLUG" ]; then echo "::add-mask::$VERCEL_TEAM_SLUG"; fi
           if [ -n "$DEV_DOMAIN" ] && [ "$PRIVATE_REPO" != "true" ]; then echo "::add-mask::$DEV_DOMAIN"; fi
