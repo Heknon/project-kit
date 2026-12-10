@@ -43,6 +43,14 @@ describe("settings", () => {
     ).toThrow(/shared SMTP_URL/);
   });
 
+  test("the app's directory is the root or a relative path inside the repository", () => {
+    expect(valid.directory).toBe(".");
+    expect(parseSettings({ ...valid, directory: "apps/web" }).directory).toBe("apps/web");
+    for (const bad of ["", "/site", "../site", "site/../..", "site/", "./site", "a b"]) {
+      expect(() => parseSettings({ ...valid, directory: bad })).toThrow(/relative path/);
+    }
+  });
+
   test("Google waits for both clients", () => {
     expect(googleReady(FIXTURES.postgres)).toBe(false);
     expect(pending(FIXTURES.postgres)).toHaveLength(1);

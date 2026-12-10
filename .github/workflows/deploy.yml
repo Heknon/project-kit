@@ -17,12 +17,19 @@ on:
       production-branch:
         type: string
         default: main
+      directory:
+        description: The app's directory in the repository (settings.directory)
+        type: string
+        default: "."
 
 jobs:
   full-tests:
     name: Full tests
     if: github.ref_name == inputs.production-branch
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.directory }}
     permissions:
       contents: read
     steps:
@@ -119,7 +126,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         if: env.KIT_LANG == 'bun'
         with:
-          bun-version-file: package.json
+          bun-version-file: ${{ inputs.directory }}/package.json
 
       - uses: actions/cache@v4
         if: env.KIT_LANG == 'bun'
@@ -144,7 +151,8 @@ jobs:
         if: env.KIT_PYTHON != ''
         with:
           enable-cache: true
-          cache-dependency-glob: uv.lock
+          cache-dependency-glob: ${{ inputs.directory }}/uv.lock
+          working-directory: ${{ inputs.directory }}
 
       - name: Install
         if: env.KIT_LANG != ''
@@ -167,6 +175,9 @@ jobs:
       !cancelled() && !failure()
       && (github.ref_name == 'dev' || github.ref_name == inputs.production-branch)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.directory }}
     environment:
       name: ${{ github.ref_name == inputs.production-branch && 'production' || 'dev' }}
       url: ${{ github.event.repository.private && steps.deploy.outputs.url || '' }}
@@ -293,7 +304,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         if: env.KIT_LANG == 'bun'
         with:
-          bun-version-file: package.json
+          bun-version-file: ${{ inputs.directory }}/package.json
 
       - uses: actions/cache@v4
         if: env.KIT_LANG == 'bun'
@@ -318,7 +329,8 @@ jobs:
         if: env.KIT_PYTHON != ''
         with:
           enable-cache: true
-          cache-dependency-glob: uv.lock
+          cache-dependency-glob: ${{ inputs.directory }}/uv.lock
+          working-directory: ${{ inputs.directory }}
 
       - name: Install
         if: env.KIT_LANG != ''

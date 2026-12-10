@@ -9,7 +9,8 @@ interface Step {
   run?: string;
 }
 interface Workflow {
-  jobs: Record<string, { steps: Step[] }>;
+  on: { workflow_call: { inputs?: Record<string, { default?: string }> } };
+  jobs: Record<string, { steps: Step[]; defaults?: { run?: { "working-directory"?: string } } }>;
 }
 
 const WORKFLOWS = ["preview.yml", "deploy.yml"];
@@ -35,6 +36,23 @@ test("every job that installs the app has the same kit helpers", async () => {
   const scripts = await helpers();
   expect(Object.keys(scripts).sort()).toEqual(["deploy.yml:deploy", "deploy.yml:full-tests", "preview.yml:full-tests", "preview.yml:preview"]);
   expect(new Set(Object.values(scripts)).size).toBe(1);
+});
+
+test("every job that installs the app runs in its directory", async () => {
+  for (const file of WORKFLOWS) {
+    const w = await workflow(file);
+    expect(w.on.workflow_call.inputs?.directory?.default).toBe(".");
+    for (const [job, { steps, defaults }] of Object.entries(w.jobs)) {
+      if (!steps.some((step) => step.name === "Kit helpers")) continue;
+      expect(`${file}:${job} ${defaults?.run?.["working-directory"]}`).toBe(`${file}:${job} \${{ inputs.directory }}`);
+      for (const step of steps as (Step & { with?: Record<string, string> })[]) {
+        for (const key of ["bun-version-file", "cache-dependency-glob"]) {
+          const value = step.with?.[key];
+          if (value) expect(value.startsWith("${{ inputs.directory }}/")).toBe(true);
+        }
+      }
+    }
+  }
 });
 
 test("Python setup is pinned and only runs for Python apps", async () => {
